@@ -1,12 +1,13 @@
 import pandas as pd
+import json
 
 def adapt_main_csv(
 	input_csv: str,
-	output_csv: str
+	output_csv: str,
+	breed_json: str
 	) -> dict[str, int]:
 	dog_df = pd.read_csv(input_csv)
 
-	# Create dict that maps a breed to an integer
 	breed_dict = {}
 	i = 0
 
@@ -20,6 +21,10 @@ def adapt_main_csv(
 
 	dog_df.to_csv(output_csv, index=False)
 	print(f"Breed CSV created at {output_csv}.")
+
+	with open(breed_json, "w") as file:
+		json.dump(breed_dict, file)
+		print(f"Breed dictionary saved at {breed_json}")
 
 	return breed_dict
 
