@@ -6,6 +6,24 @@ def adapt_main_csv(
 	output_csv: str,
 	breed_json: str
 	) -> dict[str, int]:
+	"""
+	Adapats the main csv of PetFace dogs to a csv with columns 
+	individual and breed. Saves the dictionary used as a json.
+
+	Parameters
+	----------
+	input_csv: str
+		Path to the original csv
+	output_csv: str
+		Path to save the new csv generated
+	breed_json: str
+		Path to save the breed/key dictionary
+
+	Returns
+	-------
+	dict[str, int]:
+		Dictionary that maps a breed to a integer value
+	"""
 	dog_df = pd.read_csv(input_csv)
 
 	breed_dict = {}
@@ -33,7 +51,19 @@ def adapt_csv(
 	input_csv: str,
 	output_csv: str
 	) -> None:
-	
+	"""
+	Adapts the other csvs of PetFace (train, test and val) to 
+	correspond to breeds.
+
+	Parameters
+	----------
+	main_csv: str
+		Path to the main csv who maps a dog to a breed
+	input_csv: str
+		Path to the csv to adapt
+	output_csv:
+		Path to save the new csv
+	"""
 	df = pd.read_csv(input_csv)
 	dog_df = pd.read_csv(main_csv)
 
