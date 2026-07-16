@@ -70,13 +70,17 @@ def adapt_csv(
 	breed_col = []
 
 	for row in df.itertuples():
-    	sp = int(re.split('/|\.', row.filename)[-3])
-    	value = dog_df.loc[dog_df.Name == sp, 'Breed'].item()
-    	breed_col.append(value)
+		sp = int(re.split('/|\.', row.filename)[-3])
+		value = dog_df.loc[dog_df.Name == sp, 'Breed'].item()
+		breed_col.append(value)
 
-    try:
-    	df = df.drop(columns='label')
-    except:
-    	passs
+	try:
+		df = df.drop(columns='label')
+	except:
+		pass
+
+	df['breed'] = breed_col
+    
 	df = df.rename(columns={'breed': 'label'})
+	df.to_csv(output_csv, index=False)
 	print(f"Data CSV created at {output_csv}")
