@@ -1,5 +1,6 @@
 import pandas as pd
 import json
+from sklearn.model_selection import train_test_split
 
 def adapt_main_csv(
 	input_csv: str,
@@ -84,3 +85,34 @@ def adapt_csv(
 	df = df.rename(columns={'breed': 'label'})
 	df.to_csv(output_csv, index=False)
 	print(f"Data CSV created at {output_csv}")
+
+def create_experiment_csvs(
+	train_csv: str,
+	val_csv: str,
+	test_csv: str,
+	out_big_csv: str,
+	out_train_csv: str,
+	out_val_csv: str,
+	out_test_csv: str,
+	train_split: float,
+	test_val_split: float,
+	seed: int
+	) -> None:
+	train_df = pd.read_csv(train_csv)
+	val_df = pd.read_csv(val_csv)
+	test_df = pd.read_csv(test_csv)
+
+	big_df = pd.concat([train_df, test_df, val_df], ignore_index=True)
+
+	out_test_df, out_train_df = train_test_split(big_df, test_size=train_split, random_state=seed)
+
+	out_test_df, out_val_df = train_test_split(out_test_df, test_size=test_val_split, random_state=seed)
+
+	big_df.to_csv(out_big_csv, index=False)
+	print(f"Complete dog breed csv saved at: {out_big_csv}")
+	out_train_df.to_csv(out_train_csv, index=False)
+	print(f"Experiment train csv saved at: {out_train_csv}")
+	out_test_df.to_csv(out_test_csv, index=False)
+	print(f"Experiment test csv saved at: {out_test_csv}")
+	out_val_df.to_csv(out_val_csv, index=False)
+	print(f"Experiment val csv saved at: {out_val_csv}")
