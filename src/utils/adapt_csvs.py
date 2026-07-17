@@ -98,6 +98,27 @@ def create_experiment_csvs(
 	test_val_split: float,
 	seed: int
 	) -> None:
+	"""
+	Create a complete dog-breed csv for the experiment.
+
+	Parameters
+	----------
+	train_csv: str
+	val_csv: str
+	test_csv: str
+		Paths to the adapted PetFace training, validation and test csvs
+	out_big_csv: str
+	out_train_csv: str
+	out_val_csv: str
+	out_test_csv: str
+		Paths to the generated csvs
+	train_split: float
+		Percentage of data to be used as training data
+	test_val_split: float
+		Percentage of the remaining data to be used as validation
+	seed: int
+		Random seed for reproducibility
+	"""
 	train_df = pd.read_csv(train_csv)
 	val_df = pd.read_csv(val_csv)
 	test_df = pd.read_csv(test_csv)
