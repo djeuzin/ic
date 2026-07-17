@@ -48,7 +48,7 @@ def adapt_main_csv(
 	return breed_dict
 
 def adapt_csv(
-	main_csv: str,
+	breed_csv: str,
 	input_csv: str,
 	output_csv: str
 	) -> None:
