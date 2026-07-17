@@ -2,6 +2,7 @@ import pandas as pd
 import json
 from sklearn.model_selection import train_test_split
 import yaml
+import re
 
 def adapt_main_csv(
 	input_csv: str,
@@ -35,7 +36,7 @@ def adapt_main_csv(
 		breed_dict[breed] = i
 		i += 1
 
-	dog_df.drop(columns='Gender')
+	dog_df = dog_df.drop(columns='Gender')
 
 	dog_df['Breed'] = dog_df['Breed'].map(breed_dict)
 
@@ -59,7 +60,7 @@ def adapt_csv(
 
 	Parameters
 	----------
-	main_csv: str
+	breed_csv: str
 		Path to the main csv who maps a dog to a breed
 	input_csv: str
 		Path to the csv to adapt
@@ -67,7 +68,7 @@ def adapt_csv(
 		Path to save the new csv
 	"""
 	df = pd.read_csv(input_csv)
-	dog_df = pd.read_csv(main_csv)
+	dog_df = pd.read_csv(breed_csv)
 
 	breed_col = []
 
@@ -82,7 +83,7 @@ def adapt_csv(
 		pass
 
 	df['breed'] = breed_col
-    
+	
 	df = df.rename(columns={'breed': 'label'})
 	df.to_csv(output_csv, index=False)
 	print(f"Data CSV created at {output_csv}")
