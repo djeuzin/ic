@@ -16,7 +16,9 @@ def get_dataloader(
 	) -> (DataLoader, Dataset):
 	ds = get_dataset(annotations_file, img_dir, transform)
 
-	dl = DataLoader(ds, batch_size=batch, shuffle=True)
+    sampler = DogsetSampler(torch.unique(torch.tensor(ds.img_labels)), 64)
+
+	dl = DataLoader(ds, batch_size=batch, shuffle=True, bath_sampler=sampler)
 
 	return dl, ds
 	
@@ -48,3 +50,46 @@ class DogDataset(Dataset):
     label = torch.tensor(label, dtype=torch.long)
 
     return img, label
+
+from torch.utils.data import BatchSampler
+
+class DogsetSampler(BatchSampler):
+    def __init__(self, targets, batch_size, samples_per_class=1):
+        self.targets = np.array(targets)
+        self.classes = np.unique(self.targets)
+        self.n_classes = len(self.classes)
+        self.samples_per_class = samples_per_class
+        self.batch_size = batch_size
+        self.class_indices = {c: np.where(self.targets == c)[0] for c in self.classes}
+        self.n_batches = len(targets) // self.batch_size
+
+    def __iter__(self):
+        for c in self.classes:
+            np.random.shuffle(self.class_indices[c])
+
+        pool_pointers = {c: 0 for c in self.classes}
+
+        for _ in range(self.n_batches):
+            batch = []
+
+            for c in self.classes:
+                for _ in range(self.samples_per_class):
+                    idx = self.class_indices[c][pool_pointers[c]]
+                    batch.append(int(idx))
+
+                    pool_pointers[c] += 1
+                    if pool_pointers[c] >= len(self.class_indices[c]):
+                        np.random.shuffle(self.class_indices[c])
+                        pool_pointers[c] = 0
+
+            remaining_slots = self.batch_size - len(batch)
+            if remaining_slots > 0:
+                all_indices = np.arange(len(self.targets))
+                extra_indices = np.random.choice(all_indices, size=remaining_slots, replace=False)
+                batch.extend(extra_indices.to_list())
+
+            np.random.shuffle(batch)
+            yield batch 
+    
+    def __len__(self):
+        return self.n_batches
