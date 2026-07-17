@@ -2,13 +2,20 @@
 seed: 42
 
 # Paths
-paths:
-  main_dir: "./Dog"
-  main_csv: "/dog.csv"
-  breed_dict_json: "/Dogset/breed_dict.json"
-  train_csv: "/Dogset/train.csv"
-  val_csv: "/Dogset/val.txt"
-  test_csv: "/Dogset/test.txt"
+main_dir: "./Dog"
+main_csv: "/dog.csv"
+breed_csv: "/Dogset/dog_breed.csv"
+breed_json: "/Dogset/breed_dict.json"
+pf_train_csv: "/Dogset/train.csv"
+pf_val_csv: "/Dogset/val.txt"
+pf_test_csv: "/Dogset/test.txt"
+train_csv: "/Dogset/breed_train.csv"
+val_csv: "/Dogset/breed_val.csv"
+test_csv: "/Dogset/breed_test.csv"
+big_csv: "/Dogset/breed.csv"
+exp_train_csv: "/Dogset/exp_train.csv"
+exp_test_csv: "/Dogset/exp_test.csv"
+exp_val_csv: "/Dogset/exp_val.csv"
 
 train_split: 0.9
 val_test_split: 0.5
