@@ -1,6 +1,7 @@
 import pandas as pd
 import json
 from sklearn.model_selection import train_test_split
+import yaml
 
 def adapt_main_csv(
 	input_csv: str,
@@ -137,3 +138,34 @@ def create_experiment_csvs(
 	print(f"Experiment test csv saved at: {out_test_csv}")
 	out_val_df.to_csv(out_val_csv, index=False)
 	print(f"Experiment val csv saved at: {out_val_csv}")
+
+def main() -> None:
+	with open("../../configs/setup.yaml") as f:
+		config = yaml.safe_load(f)
+
+	print("Adapting the main Dog csv to breeds.")
+	adapt_main_csv(config["main_csv"], config["breed_csv"], config["breed_json"])
+
+	print("Adapting PetFace training, test and validation csvs")
+	adapt_csv(config["breed_csv"], config["pf_train_csv"], config["train_csv"])
+	adapt_csv(config["breed_csv"], config["pf_test_csv"], config["test_csv"])
+	adapt_csv(config["breed_csv"], config["pf_val_csv"], config["val_csv"])
+
+	print("Creating custom csvs for the experiment.")
+	create_experiment_csvs(
+		config["train_csv"],
+		config["val_csv"],
+		config["test_csv"],
+		config["big_csv"],
+		config["exp_train_csv"],
+		config["exp_val_csv"],
+		config["exp_test_csv"],
+		config["train_split"],
+		config["test_val_split"],
+		config["seed"]
+	)
+
+	print("Setup complete.")
+
+if __name__ == "__main__":
+	main()
