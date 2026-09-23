@@ -1,30 +1,67 @@
+from __future__ import annotations
 import pandas as pd
 import os
-from __future__ import annotations
 from PIL import Image
 import torch
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader, Dataset, BatchSampler
 from torchvision import transforms
 import matplotlib.pyplot as plt
 import numpy as np
 import re
 
 def get_dataloader(
-	annotations_file: str, 
-	img_dir: str, batch: int, 
-	transform: transforms.Compose = None
-	) -> (DataLoader, Dataset):
-	ds = get_dataset(annotations_file, img_dir, transform)
+        annotations_file: str, 
+        img_dir: str, 
+        batch_size: int, 
+        transform: transforms.Compose = None
+    ) -> tuple[DataLoader, Dataset]:
+    """
+    Factory for PetFace DataLoader and Dataset torch objects.
 
-    sampler = DogsetSampler(torch.unique(torch.tensor(ds.img_labels)), 64)
+    Parameters
+    ----------
+    annotations_file: str
+        Path to the file of the dataset annotations
+    img_dir: str
+        Folder containing the images used
+    batch_size: int
+        Size of batches used in training
+    transform: transforms.Compose
+        Pre-processing transforms used on the data set
 
-	dl = DataLoader(ds, batch_size=batch, shuffle=True, bath_sampler=sampler)
+    Returns
+    -------
+    tuple[DataLoader, Dataset]
+        DataLoader and Dataset torch objects used for inference
+    """
+    ds = get_dataset(annotations_file, img_dir, transform)
 
-	return dl, ds
-	
+    sampler = DogsetSampler(ds.img_labels, batch_size)
+
+    dl = DataLoader(ds, batch_sampler=sampler)
+
+    return dl, ds
+    
 
 def get_dataset(annotations_file: str, img_dir: str, transofrm: transforms.Compose = None):
-	return DogDataset(annotations_file, img_dir, transform)
+    """
+    Factory a DataSet torch object of the files used.
+    
+    Parameters
+    ----------
+    annotations_file: str
+        Path to the file of the dataset annotations
+    img_dir: str
+        Folder containing the images used
+    transform: transforms.Compose
+        Pre-processing transforms used on the data set
+
+    Returns
+    -------
+    DataLoader
+        DataLoader torch objects used for inference
+    """
+    return DogDataset(annotations_file, img_dir, transofrm)
 
 class DogDataset(Dataset):
   def __init__(self, annotations_file: str, img_dir: str, transform: transforms.Compose = None):
@@ -50,8 +87,6 @@ class DogDataset(Dataset):
     label = torch.tensor(label, dtype=torch.long)
 
     return img, label
-
-from torch.utils.data import BatchSampler
 
 class DogsetSampler(BatchSampler):
     def __init__(self, targets, batch_size, samples_per_class=1):
