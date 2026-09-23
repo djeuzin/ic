@@ -162,7 +162,7 @@ def main() -> None:
 		config["exp_val_csv"],
 		config["exp_test_csv"],
 		config["train_split"],
-		config["test_val_split"],
+		config["val_test_split"],
 		config["seed"]
 	)
 
