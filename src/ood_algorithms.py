@@ -1,3 +1,5 @@
+from torch import nn
+
 def odin(data, model, loss_func=nn.CrossEntropyLoss(), temperature=1000, threshold=0.1, perturbation=1e-4, iterations=1):
     """
     Delineamento do algoritmo:
@@ -47,4 +49,4 @@ def odin(data, model, loss_func=nn.CrossEntropyLoss(), temperature=1000, thresho
 
         iterations += 1
 
-      return counter
+    return counter
