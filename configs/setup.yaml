@@ -17,6 +17,7 @@ big_csv: "../data/dogset/breed.csv"
 exp_train_csv: "../data/dogset/exp_train.csv"
 exp_test_csv: "../data/dogset/exp_test.csv"
 exp_val_csv: "../data/dogset/exp_val.csv"
+mixed_breed_csv: "../data/dogset/mixed_breed.csv"
 
 train_split: 0.9
 val_test_split: 0.5
