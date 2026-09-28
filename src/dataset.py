@@ -121,7 +121,7 @@ class DogsetSampler(BatchSampler):
             if remaining_slots > 0:
                 all_indices = np.arange(len(self.targets))
                 extra_indices = np.random.choice(all_indices, size=remaining_slots, replace=False)
-                batch.extend(extra_indices.to_list())
+                batch.extend(extra_indices.tolist())
 
             np.random.shuffle(batch)
             yield batch 
