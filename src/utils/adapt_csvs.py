@@ -4,6 +4,10 @@ from sklearn.model_selection import train_test_split
 import yaml
 import re
 from typing import Dict, List
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+config_path = ROOT_DIR / "configs" / "setup.yaml"
 
 def adapt_main_csv(
     input_csv: str,
@@ -97,6 +101,7 @@ def create_experiment_csvs(
     out_train_csv: str,
     out_val_csv: str,
     out_test_csv: str,
+    mixed_breed_csv: str,
     train_split: float,
     test_val_split: float,
     seed: int
@@ -132,6 +137,8 @@ def create_experiment_csvs(
     
     out_test_df, out_val_df = train_test_split(out_test_df, test_size=test_val_split, random_state=seed)
 
+    mixed_df = big_df.loc[big_df['label'] == 0]
+
     big_df.to_csv(out_big_csv, index=False)
     print(f"Complete dog breed csv saved at: {out_big_csv}")
     out_train_df.to_csv(out_train_csv, index=False)
@@ -140,6 +147,8 @@ def create_experiment_csvs(
     print(f"Experiment test csv saved at: {out_test_csv}")
     out_val_df.to_csv(out_val_csv, index=False)
     print(f"Experiment val csv saved at: {out_val_csv}")
+    mixed_df.to_csv(mixed_breed_csv, index=False)
+    print(f"Mixed race only csv saved at: {mixed_breed_csv}")
 
 
 def generate_breed_train_dict(unused_breeds: List[int], config: Dict[str, str]) -> Dict[int, int]:
@@ -207,7 +216,7 @@ def trim_data(config: Dict[str, str], min_samples: int = 129, downsample=True) -
     return train_df
 
 def main() -> None:
-    with open("../configs/setup.yaml") as f:
+    with open(config_path) as f:
         config = yaml.safe_load(f)
 
     print("Adapting the main Dog csv to breeds.")
@@ -227,6 +236,7 @@ def main() -> None:
         config["exp_train_csv"],
         config["exp_val_csv"],
         config["exp_test_csv"],
+        config["mixed_breed_csv"],
         config["train_split"],
         config["val_test_split"],
         config["seed"]
