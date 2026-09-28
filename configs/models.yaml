@@ -1,3 +1,2 @@
-models:
-	pre_trained_mobilenetv2: "src/backbones/pt_mobilenetv2.pt"
-  mobilenetv2: "src/backbones/mobilenetv2.pt"
+pre_trained_mobilenetv2: "src/backbones/pt_mobilenetv2.pt"
+mobilenetv2: "src/backbones/mobilenetv2.pt"
