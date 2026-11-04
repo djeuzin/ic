@@ -1,52 +1,28 @@
-from torch import nn
+import torch
+import torch.nn.functional as F
 
-def odin(data, model, loss_func=nn.CrossEntropyLoss(), temperature=1000, threshold=0.1, perturbation=1e-4, iterations=1):
-    """
-    Delineamento do algoritmo:
-    - [x] Calcular softmax da entrada;
-    - [x] Processar a entrada usando o log da softmax e perturbação;
-    - [x] Calcular o softmax da entrada* processada e comparar com threshold.
-    * Usando temperatura
-    """
-    counter = 0
-    model.to(device)
 
-    for xb, yb in data:
-        xb = xb.to(device)
-        yb = yb.to(device)
+def odin(data, model, device=None, temperature=1000.0, perturbation=1e-4):
+    if device is None:
+        device = next(model.parameters()).device
+    model.to(device).eval()
 
-        xb.requires_grad = True
+    scores = []
+    for xb, _ in data:
+        xb = xb.to(device).requires_grad_(True)
 
-        pred = model(xb)
+        logits = model(xb) / temperature
+        labels = logits.argmax(dim=1)
+        loss = F.cross_entropy(logits, labels)
 
-        # Temperature scaling
-        pred = pred / temperature
+        # Gradient w.r.t. the input only (no param grads accumulated)
+        (grad,) = torch.autograd.grad(loss, xb)
 
-        # Calculando o gradiente
-        labels = torch.zeros(xb.shape[0]).to(device)
+        # x~ = x - eps * sign(grad of CE)  -> pushes the max softmax up
+        x_pert = xb.detach() - perturbation * torch.sign(grad)
 
-        for i in range(xb.shape[0]):
-          labels[i] = pred[i].argmax()
+        with torch.no_grad():
+            probs = F.softmax(model(x_pert) / temperature, dim=1)
+        scores.append(probs.max(dim=1).values.cpu())
 
-        labels = labels.long()
-        loss = loss_func(pred, labels)
-        loss.backward()
-
-        gradient = (torch.ge(xb.grad, 0))
-        gradient = (gradient.float() - 0.5) * 2
-
-        # Gerando novos inputs usando a fórmula:
-        # x˜ = x - epsilon * sign(gradient_{wrt x}(log S(x, T)))
-        new_input = torch.add(xb, -perturbation, gradient)
-        new_output = model(new_input)
-        new_output = F.softmax(new_output, dim=1)
-
-        for i in range(new_output.shape[0]):
-          if iterations < 2:
-            print(f"Valor máximo do output {i}: {new_output[i].max()}")
-          if new_output[i].max() <= threshold:
-            counter += 1
-
-        iterations += 1
-
-    return counter
+    return torch.cat(scores).numpy()
