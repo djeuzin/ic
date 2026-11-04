@@ -1,3 +1,5 @@
+import torch
+
 def train(model, trainloader, optmizer, criterion, device):
     model.train()
     total_loss, correct, total = 0.0, 0.0, 0.0
